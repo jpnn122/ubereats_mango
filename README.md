@@ -51,63 +51,6 @@ Si vous acceptez (o), il génère un ETA aléatoire et l'ajoute à la liste inte
 
 S'il est sélectionné (assigné), il vous guide pour confirmer la collecte et la livraison.
 
-Absolument. Voici un README complet pour votre projet, axé sur Linux (Ubuntu/Debian) et incluant toutes les commandes de test que nous avons vues.
-
-Copiez-collez simplement ce qui se trouve ci-dessous dans votre fichier README.md sur GitHub.
-
-🚚 Projet de Simulation de Courses (MongoDB Edition)
-Ce projet est une simulation de plateforme de livraison (type Uber Eats) basée sur une architecture événementielle (event-driven).
-
-Il simule quatre acteurs principaux qui communiquent non pas directement, mais via une base de données MongoDB :
-
-Le Publicateur : Publie de nouvelles courses à intervalle régulier.
-
-Le Gestionnaire : Surveille les nouvelles courses et gère la sélection des livreurs.
-
-Les Livreurs (xN) : Reçoivent les notifications de courses et envoient leur "meilleur temps" (ETA) pour être sélectionnés.
-
-La Base de Données (MongoDB) : Sert de hub central pour les données et, surtout, pour la communication grâce aux Change Streams.
-
-À l'origine, ce projet a été conçu pour Redis (utilisant Pub/Sub et des Hashes). Il a été entièrement migré vers MongoDB pour tirer parti d'un modèle de données orienté-document plus riche et d'un système d'événements plus robuste.
-
-🏛️ Architecture & Concepts Clés
-La magie de ce projet repose sur les MongoDB Change Streams.
-
-Version Redis (Ancienne) : Utilisait PUBLISH / SUBSCRIBE. Si un script (ex: un livreur) plantait, il manquait tous les messages publiés pendant son absence. C'est un système "fire and forget".
-
-Version MongoDB (Actuelle) : Les scripts livreur et gestionnaire ouvrent un Change Stream (.watch()) sur la collection jobs. C'est un "flux" d'événements persistant. Si un script plante, il peut se reconnecter et reprendre le flux là où il s'était arrêté, sans jamais manquer une seule course. C'est une architecture bien plus résiliente.
-
-Les données sont structurées en deux collections MongoDB principales :
-
-merchants : Contient les informations des restaurants (importées du CSV).
-
-jobs : Le cœur du système. Chaque document représente une course, avec son statut (pending, assigned, delivered), sa rémunération, et la liste des livreurs intéressés.
-
-🗂️ Structure du Projet
-import.py : Script à usage unique. Lit le fichier Ubereat_US_Merchant.csv et l'importe dans la collection merchants de MongoDB. Il crée également les index géo-spatiaux (2dsphere) nécessaires aux requêtes de proximité.
-
-gestionnaire_(publication_de_courses).py : Simule le "système". Il trouve un restaurant au hasard et crée un nouveau document de course (un "job") dans la base, avec un statut "pending". La rémunération (fee) est aléatoire.
-
-gestionnaire_(sélection_et_suivi).py : Le "cerveau". Il utilise un Change Stream pour détecter instantanément les nouveaux jobs (operationType: 'insert').
-
-Il lance un compte à rebours de 15 secondes.
-
-Pendant ce temps, les livreurs envoient leurs ETA (Temps d'Arrivée Estimé) aléatoires.
-
-Au bout de 15 secondes, il choisit le livreur avec le meilleur ETA et met à jour le statut du job à "assigned".
-
-Il continue de surveiller pour afficher les confirmations de pickup et de delivery.
-
-livreur_(réception_et_confirmation).py : Simule un livreur (peut être lancé plusieurs fois).
-
-Il écoute les nouveaux jobs via un Change Stream.
-
-Il propose la course à l'utilisateur (vous).
-
-Si vous acceptez (o), il génère un ETA aléatoire et l'ajoute à la liste interested_couriers du job.
-
-S'il est sélectionné (assigné), il vous guide pour confirmer la collecte et la livraison.
-
 🚀 Guide d'Installation (Linux - Ubuntu/Debian)
 Voici comment configurer l'environnement complet à partir de zéro.
 
