@@ -1,3 +1,6 @@
+<img width="1647" height="489" alt="image" src="https://github.com/user-attachments/assets/b7bd37e3-50e4-45b7-94c0-d049d0200266" />
+
+lancez les deux livreurs, le manager puis le publisheur
 
 mongosh
 JavaScript
@@ -32,22 +35,3 @@ db.jobs.countDocuments({ status: "expired" })
 
 // 10. Trouver un restaurant dont le nom contient "Saucy Hen" (recherche regex)
 db.merchants.findOne({ name: /Saucy Hen/ })
-
-// 11. 🌟 LA REQUÊTE GÉO-SPATIALE 🌟
-// Trouver les 5 restaurants les plus proches d'un point GPS
-// (Rappel: L'index "2dsphere" sur "location" rend cela possible et ultra-rapide)
-
-// Coordonnées [longitude, latitude] (ex: près de Alexander City, AL)
-var my_location = [-85.95, 32.92]
-
-db.merchants.find({
-  location: {
-    $near: {
-      $geometry: {
-         type: "Point" ,
-         coordinates: my_location
-      },
-      $maxDistance: 10000 // 10,000 mètres = 10km
-    }
-  }
-}).limit(5) // Montre les 5 plus proches
